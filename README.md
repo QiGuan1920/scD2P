@@ -161,8 +161,6 @@ python scripts/run_validation.py pathway-overlap \
   --pert-enrichment results/pert_enrichment_significant.csv
 ```
 
-All file paths and column names are configurable through command-line arguments. Use the corresponding subcommand's `--help` output to see optional parameters. For internal LOO, choose `--scheme A`, `--scheme B`, or `--scheme both`; feature attribution is skipped unless `--feature-attribution` is supplied. The default output locations are under `model_export/`; use `--output-dir` to change them where supported. The cross-dataset command evaluates one direction per invocation, so run it again with source and target exchanged if the reverse direction is also required.
-
 ## Evaluation utilities
 
 `scD2P.metrics` provides safe Pearson and Spearman correlations, regression metrics, expression metrics, and classification metrics. `scD2P.benchmarking` provides condition-level aggregation, clustering consistency, leave-one-group-out regression and classification, and expression reconstruction helpers.
