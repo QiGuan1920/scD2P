@@ -49,16 +49,6 @@ cd scD2P
 pip install -e .
 ```
 
-The core model, enrichment, projection, and benchmarking utilities are installed with the base package. Install optional dependencies for plotting, development, or chemistry-based drug descriptors as needed:
-
-```bash
-pip install -e ".[plot]"
-pip install -e ".[dev]"
-pip install -e ".[chemistry]"
-```
-
-The `chemistry` extra installs RDKit, which is required by the drug-feature and SMILES-based prediction modules.
-
 ## Input data format
 
 The core model expects an `AnnData` object containing:
@@ -66,16 +56,7 @@ The core model expects an `AnnData` object containing:
 - `adata.layers['lognorm']`: normalized expression matrix. Set `layer=None` in the model API to use `adata.X` instead.
 - `adata.obs['perturbation']`: perturbation label for each cell.
 - `adata.var_names`: gene symbols or gene identifiers.
-- A control label matching `ctrl_label` (default: `"control"`) in the perturbation column.
-
-The replicate-level pathway reproducibility analysis additionally expects:
-
-- `adata.obs['cell_line']`: cell line identifier.
-- `adata.obs['replicate']`: replicate identifier.
-- `adata.obs['is_ctrl']`: Boolean control-cell indicator.
-- `adata.obsm['X_zb']` and `adata.obsm['X_zp']`: basal and perturbation program scores.
-
-Drug-level prediction modules additionally require drug SMILES mappings and the metadata columns documented by their function arguments (typically cell-line and perturbation labels). Sensitivity classification also requires an IC50 table with the requested drug, cell-line, and response columns.
+lassification also requires an IC50 table with the requested drug, cell-line, and response columns.
 
 ## Python quick start
 
@@ -114,46 +95,14 @@ adata_new = sc.read_h5ad("data/external.h5ad")
 project_adata(adata_new, model, layer="lognorm")
 ```
 
-## Pathway analysis
-
-Use the enrichment utilities to annotate basal or perturbation programs with a GMT gene-set collection:
-
-```python
-from scD2P.enrichment import (
-    load_gmt,
-    annotate_programs_enrichment,
-    export_enrichment_results,
-)
-
-gene_sets = load_gmt("data/h.all.v2026.1.Hs.symbols.gmt")
-annotations, enrichment_df = annotate_programs_enrichment(
-    model.h_basal,
-    model.var_names,
-    gene_sets,
-    program_prefix="basal",
-)
-export_enrichment_results(
-    enrichment_df,
-    annotations,
-    "outputs/enrichment",
-    prefix="basal",
-)
-```
-
-`pathway_overlap_reproducibility` compares replicate-level pathway sets for control and perturbed cells. It writes control, drug, and summary CSV files to the selected output directory.
-
 ## Downstream prediction modules
 
 The notebook-derived analysis workflows are available as independent Python modules:
 
-- `scD2P.sensitivity`: `train_and_predict_sensitivity` trains a drug-sensitivity classifier and evaluates predictions in a new dataset.
-- `scD2P.cross_dataset`: `cross_dataset_prediction` evaluates perturbation-expression prediction across datasets.
-- `scD2P.external_prediction`: `predict_perturbation_new_dataset` predicts perturbation responses in an external dataset.
-- `scD2P.perturbation_prediction`: `perturbation_prediction` performs internal leave-one-drug-out (LOO) evaluation using Scheme A (within-cell-line) and Scheme B (pooled across cell lines).
-
-The LOO workflow reports program-score and reconstructed-expression metrics, and evaluates the overlap of the top 100 differentially expressed genes (DE100). In expression reconstruction, the PCA reference mean is added back before evaluation. Drug-feature workflows use MACCS fingerprints and molecular descriptors derived from SMILES; install the `chemistry` extra before using them.
-
-These analysis functions are exposed as Python APIs rather than hard-coded notebook execution cells. Supply input objects, model components, metadata columns, and output paths explicitly when calling them. The notebook-specific local dataset paths and execution variables are intentionally excluded from the package. The notebook-derived prediction modules consume component dictionaries exported by the notebook (for example, dictionaries containing `H_basal`, `ridge_coef`, `ipca_components`, and `ipca_mean`); they do not directly consume the `scD2PModel` dataclass returned by `fit_scD2P`.
+- `scD2P.sensitivity`: trains a drug-sensitivity classifier and evaluates predictions in a new dataset.
+- `scD2P.cross_dataset`: evaluates perturbation-expression prediction across datasets.
+- `scD2P.external_prediction`: predicts perturbation responses in an external dataset.
+- `scD2P.perturbation_prediction`: performs internal leave-one-drug-out (LOO) evaluation using Scheme A (within-cell-line) and Scheme B (pooled across cell lines).
 
 ## Selective validation from the command line
 
