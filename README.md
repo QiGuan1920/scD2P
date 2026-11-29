@@ -56,7 +56,6 @@ The core model expects an `AnnData` object containing:
 - `adata.layers['lognorm']`: normalized expression matrix. Set `layer=None` in the model API to use `adata.X` instead.
 - `adata.obs['perturbation']`: perturbation label for each cell.
 - `adata.var_names`: gene symbols or gene identifiers.
-lassification also requires an IC50 table with the requested drug, cell-line, and response columns.
 
 ## Python quick start
 
