@@ -350,33 +350,10 @@ def project_adata(
     layer: str | None = "lognorm",
     batch_size: int = 10000,
 ) -> dict[str, np.ndarray]:
-    """Project a new AnnData object into a fitted scD2P reference space."""
-    x_aligned = _align_to_reference_genes(adata, model, layer)
-    n_cells = x_aligned.shape[0]
+    """Project a query AnnData object into a fitted reference space.
 
-    z_basal = np.zeros((n_cells, model.n_basal), dtype=np.float32)
-    h64 = model.h_basal_filtered.astype(np.float64, copy=False)
+    This compatibility wrapper preserves the original ``scD2P.model`` import path.
+    """
+    from .project_adata import project_adata as _project_adata
 
-    for start, end in make_batches(n_cells, batch_size):
-        x_batch = np.maximum(x_aligned[start:end, model.gene_mask], 0).astype(np.float64)
-        w_batch, _, _ = non_negative_factorization(
-            x_batch,
-            W=None,
-            H=h64,
-            n_components=model.n_basal,
-            init="custom",
-            update_H=False,
-            max_iter=100,
-        )
-        z_basal[start:end] = w_batch.astype(np.float32, copy=False)
-
-    basal_pred = z_basal @ model.ridge_coef.T + model.ridge_intercept
-    residual = x_aligned - basal_pred
-    z_pert = (residual - model.ipca_mean) @ model.ipca_components.T
-    z_pert = z_pert.astype(np.float32, copy=False)
-
-    adata.obsm["X_zb"] = z_basal
-    adata.obsm["X_zp"] = z_pert
-    adata.obsm["X_z"] = np.hstack([z_basal, z_pert])
-
-    return {"z_basal": z_basal, "z_pert": z_pert, "z": adata.obsm["X_z"]}
+    return _project_adata(adata, model, layer=layer, batch_size=batch_size)

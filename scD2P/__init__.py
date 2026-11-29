@@ -4,9 +4,9 @@ from .model import (
     scD2PModel,
     fit_scD2P,
     load_model,
-    project_adata,
     save_model,
 )
+from .project_adata import project_adata
 
 __all__ = [
     "scD2PModel",
