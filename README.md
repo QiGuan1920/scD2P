@@ -20,13 +20,13 @@ The model separates drug-associated transcriptional changes from intrinsic basal
 scD2P/
 ├── scD2P/
 │   ├── __init__.py
-│   ├── model.py                    # Core model fitting and reference projection
-│   ├── utils.py                    # Matrix, batching, and input validation utilities
-│   ├── enrichment.py               # Pathway enrichment and program annotation
-│   ├── pathway_overlap.py          # Replicate-level pathway reproducibility
-│   ├── benchmarking.py             # General downstream benchmarking helpers
-│   ├── metrics.py                  # Regression, expression, and classification metrics
-│   ├── sensitivity.py              # Drug sensitivity classification
+│   ├── model.py                     # Core model fitting and reference projection
+│   ├── utils.py                     # Matrix, batching, and input validation utilities
+│   ├── enrichment.py                # Pathway enrichment and program annotation
+│   ├── pathway_overlap.py           # Replicate-level pathway reproducibility
+│   ├── benchmarking.py              # General downstream benchmarking helpers
+│   ├── metrics.py                   # Regression, expression, and classification metrics
+│   ├── sensitivity.py               # Drug sensitivity classification
 │   ├── cross_dataset.py             # Cross-dataset perturbation prediction
 │   ├── external_prediction.py       # Perturbation prediction in external datasets
 │   └── perturbation_prediction.py   # Internal leave-one-drug-out evaluation
